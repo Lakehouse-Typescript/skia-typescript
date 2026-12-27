@@ -1,0 +1,68 @@
+{
+  "name": "skia-typescript",
+  "version": "0.1.0",
+  "description": "Draw paths, text, images and layers with a Skia-style TypeScript CPU rasterizer for Node.js and browsers.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "skia",
+    "typescript",
+    "canvas",
+    "graphics",
+    "rasterizer",
+    "png",
+    "svg"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "skia-ts": "./dist/cli.js",
+    "skia-typescript": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "FEATURES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "demo": "npm run build && node examples/poster.mjs",
+    "test:parity": "npm run build && node scripts/parity.mjs",
+    "test:package": "node scripts/package.mjs",
+    "format": "prettier --write src test scripts examples/*.mjs package.json tsconfig*.json README.md FEATURES.md",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": ">=0.9.12",
+    "color-name": ">=2",
+    "fast-png": ">=7",
+    "fflate": ">=0.8",
+    "opentype.js": ">=1.3",
+    "svgpath": ">=2.5"
+  },
+  "devDependencies": {
+    "@types/color-name": ">=2",
+    "@types/node": ">=20",
+    "@types/opentype.js": ">=1.3",
+    "canvaskit-wasm": ">=0.39",
+    "esbuild": ">=0.21",
+    "playwright": ">=1.50",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  }
+}

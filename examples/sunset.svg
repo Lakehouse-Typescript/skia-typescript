@@ -1,0 +1,24 @@
+<svg width="480" height="320" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#83d0c6"/>
+      <stop offset="1" stop-color="#fff2c2"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#f66145"/>
+      <stop offset="1" stop-color="#ffbe53"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="12" y="12" width="456" height="296" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path d="M0 0H480V220H0Z" fill="url(#sky)"/>
+    <circle cx="209" cy="155" r="94" fill="url(#sun)"/>
+    <path d="M0 122L54 137L80 159L108 166L159 203H0Z M480 96L385 130L345 171L314 173L279 203H480Z" fill="#215d63"/>
+    <rect y="201" width="480" height="119" fill="#138b91"/>
+    <g fill="none" stroke="#ffd787" stroke-linecap="round" stroke-width="4">
+      <path d="M143 205h138 M166 215h63m9 0h23 M185 225h52 M159 234h60m12 0h16 M195 244h45 M175 254h24 M209 264h19"/>
+    </g>
+    <path d="M0 246L54 251L114 297L161 320H0Z M480 236L407 245L343 280L294 286L241 320H480Z" fill="#0b3040"/>
+    <path d="M300 70Q316 70 320 79Q331 63 348 63Q328 70 321 85Q310 74 300 70Z" fill="#0b3040"/>
+  </g>
+</svg>
