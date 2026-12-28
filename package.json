@@ -6,7 +6,7 @@
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/skia-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/skia-typescript",
+  "homepage": "https://github.com/Lakehouse-Typescript/skia-typescript#readme",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/skia-typescript/issues"
   },
@@ -43,6 +43,7 @@
     "examples",
     "README.md",
     "FEATURES.md",
+    "GUIDE.md",
     "LICENSE"
   ],
   "scripts": {

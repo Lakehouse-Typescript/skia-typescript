@@ -2,11 +2,13 @@
 
 Draw paths, text and images on a CPU canvas in Node.js or a browser. This independent TypeScript renderer follows the [Skia drawing model](https://skia.org/docs/user/api/) and turns vector geometry into RGBA pixels or PNG files.
 
-Node.js 20+ · [Features](FEATURES.md) · [Canvas and browser guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/skia-typescript/blob/main/FEATURES.md) · [Canvas and browser guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ![North Coast, a lighthouse on a headland above a sailboat at sunset](examples/north-coast.png)
 
-## Run locally
+<a id="run-locally"></a>
+
+## Quick start
 
 From the checkout, render the [poster](examples/poster.mjs) and a [sample SVG](examples/sunset.svg).
 
