@@ -1,5 +1,5 @@
-import { convertIndexedToRgb, encode, hasPngSignature } from "fast-png"
-import { decodeSamples } from "./packed-png.js"
+import { convertIndexedToRgb, hasPngSignature } from "fast-png"
+import { decodeSamples, encodeRgba } from "./packed-png.js"
 import { rgba, unpack, type RGBA } from "./color.js"
 import { clamp, finite, mod, rect, type Rect } from "./geometry.js"
 import { Shader, type TileMode } from "./paint.js"
@@ -121,7 +121,7 @@ export class Image {
     return pixel(this.#pixels, this.width, this.height, x, y)
   }
   encodeToBytes() {
-    return encode({ width: this.width, height: this.height, data: this.#pixels, channels: 4, depth: 8 })
+    return encodeRgba(this.width, this.height, this.#pixels)
   }
   makeShader(
     tileX: TileMode = "clamp",

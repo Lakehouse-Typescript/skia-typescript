@@ -9,6 +9,14 @@ export interface Dash {
   intervals: readonly number[]
   phase?: number
 }
+/** A clamped gradient in local drawing coordinates, for vector backends. */
+export interface LinearGradientInfo {
+  readonly x1: number
+  readonly y1: number
+  readonly x2: number
+  readonly y2: number
+  readonly stops: readonly { readonly offset: number; readonly color: number }[]
+}
 export interface GradientOptions {
   positions?: readonly number[]
   tileMode?: TileMode
@@ -59,12 +67,30 @@ function gradient(
 }
 
 export class Shader {
+  #linear?: LinearGradientInfo
+  get linearGradientInfo(): LinearGradientInfo | undefined {
+    return this.#linear
+  }
   /** Sample local coordinates and return a packed ARGB color. */
   constructor(readonly sample: (x: number, y: number) => number) {}
   withLocalMatrix(matrix: Matrix): Shader {
     const m = matrix.invert()
     if (!m) throw new RangeError("Expected an invertible shader matrix")
-    return new Shader((x, y) => this.sample(m.a * x + m.c * y + m.tx, m.b * x + m.d * y + m.ty))
+    const result = new Shader((x, y) => this.sample(m.a * x + m.c * y + m.tx, m.b * x + m.d * y + m.ty))
+    if (this.#linear) {
+      // Transform the gradient's normal by the inverse transpose. Mapping the
+      // endpoints directly would rotate diagonal ramps under nonuniform scale.
+      const { x1, y1, x2, y2, stops } = this.#linear
+      const [x, y] = matrix.mapPoint([x1, y1])
+      const dx = x2 - x1,
+        dy = y2 - y1
+      const nx = m.a * dx + m.b * dy,
+        ny = m.c * dx + m.d * dy
+      const scale = (dx * dx + dy * dy) / (nx * nx + ny * ny)
+      if (Number.isFinite(scale))
+        result.#linear = Object.freeze({ x1: x, y1: y, x2: x + nx * scale, y2: y + ny * scale, stops })
+    }
+    return result
   }
   static linearGradient(start: Point, end: Point, colors: readonly Color[], options: GradientOptions = {}) {
     finite(...start, ...end)
@@ -72,7 +98,15 @@ export class Shader {
       dx = end[0] - x,
       dy = end[1] - y,
       len = dx * dx + dy * dy
-    return gradient(colors, options, (u, v) => (len ? ((u - x) * dx + (v - y) * dy) / len : 1))
+    const { localMatrix, ...settings } = options
+    const shader = gradient(colors, settings, (u, v) => (len ? ((u - x) * dx + (v - y) * dy) / len : 1))
+    if (len && (options.tileMode ?? "clamp") === "clamp") {
+      const stops = colors.map((c, i) =>
+        Object.freeze({ color: parseColor(c), offset: options.positions?.[i] ?? i / (colors.length - 1) }),
+      )
+      shader.#linear = Object.freeze({ x1: x, y1: y, x2: end[0], y2: end[1], stops: Object.freeze(stops) })
+    }
+    return localMatrix ? shader.withLocalMatrix(localMatrix) : shader
   }
   static radialGradient(
     center: Point,

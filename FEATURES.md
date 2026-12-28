@@ -95,9 +95,35 @@ surface.getCanvas().drawText("North Coast", x, 52, font, { color: "navy", antiAl
 
 Supply TTF, OTF or WOFF bytes. Text uses a baseline origin and OpenType glyph outlines. `measureText()` returns advance width, `getMetrics()` supplies ascent and descent, and `getPath()` converts a text run to drawable contours. Applications control line breaking and font choice.
 
+### Shaped paragraphs
+
+`drawShapedText()` accepts a text engine and its positioned runs. For example, with `text-layout-typescript` installed alongside Skia, a paragraph can use fallback fonts and visual bidirectional ordering.
+
+```ts
+import { TextLayout } from "text-layout-typescript"
+import { Surface } from "skia-typescript"
+
+const layout = new TextLayout([
+  { id: "latin", data: latinFontBytes },
+  { id: "arabic", data: arabicFontBytes },
+])
+const canvas = new Surface(420, 140).getCanvas()
+const paragraph = layout.layout("Welcome مرحبا", { width: 380, fontSize: 32 })
+for (const line of paragraph.lines) {
+  canvas.drawShapedText(layout, line.runs, 20 + line.x, 10 + line.baseline, {
+    color: "navy",
+    antiAlias: true,
+  })
+}
+```
+
+Any engine implementing `TextOutliner<Run>` can supply the contours. Recording a picture captures those contours for replay at any scale.
+
 ## Static SVG
 
-`renderSVG(source, options)` returns an image. The supported drawing vocabulary includes an SVG root, groups, paths, lines, polylines, polygons, circles, ellipses, rectangles, plain text and local `use` references. Provide `typeface` for text. The renderer handles viewBox alignment, meet and slice sizing, affine transforms, presentation attributes, inline styles, group opacity, user-space path clips, and linear and centered radial gradients. Lengths accept numbers, px and percentages for common geometry. Supply self-contained artwork with local definitions.
+`renderSVG(source, options)` returns an image. Use `compileSVG(source)` to parse once and reuse the intrinsic dimensions and viewBox. Call `scene.render(options)` for pixels, `scene.toPicture(options)` for reusable vector commands or `scene.draw(canvas, options)` to draw inside the current transform and clip.
+
+The static vocabulary includes nested viewports, groups, paths, lines, polylines, polygons, circles, ellipses, rectangles, text with styled spans and local `use` and `symbol` references. Provide `typeface` for text. The renderer handles viewBox alignment, meet and slice sizing, affine transforms, presentation attributes, inline styles, common embedded CSS selectors, group opacity, user-space and shape-relative clips, and linked linear and centered radial gradients. Lengths accept numbers, pixels, percentages and physical units. Supply self-contained artwork with local definitions. Clamped linear shaders expose read-only `linearGradientInfo` in drawing coordinates for vector backends.
 
 ## Reference checks
 

@@ -1,5 +1,5 @@
 import { decode, type DecodedPng } from "fast-png"
-import { unzlibSync } from "fflate"
+import { unzlibSync, zlibSync } from "fflate"
 
 const adam7 = [
   [0, 0, 8, 8],
@@ -77,6 +77,50 @@ const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
   return n
 })
 
+function crc32(bytes: Uint8Array, start: number, end: number) {
+  let crc = -1
+  for (let i = start; i < end; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ bytes[i]) & 255]
+  return ~crc >>> 0
+}
+
+// The image always owns straight-alpha RGBA8. Write each scanline at its
+// final offset and use the Sub predictor to expose horizontal color runs.
+export function encodeRgba(width: number, height: number, data: Uint8ClampedArray) {
+  const stride = width * 4
+  const rows = new Uint8Array((stride + 1) * height)
+  for (let y = 0; y < height; y++) {
+    const start = y * stride,
+      dst = start + y
+    rows[dst] = 1
+    for (let i = 0; i < 4; i++) rows[dst + 1 + i] = data[start + i]
+    for (let i = 4; i < stride; i++) rows[dst + 1 + i] = data[start + i] - data[start + i - 4]
+  }
+  const compressed = zlibSync(rows, { level: 3 })
+  const header = new Uint8Array(13),
+    info = new DataView(header.buffer)
+  info.setUint32(0, width)
+  info.setUint32(4, height)
+  header[8] = 8
+  header[9] = 6
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10]
+  const png = new Uint8Array(signature.length + 3 * 12 + header.length + compressed.length)
+  const view = new DataView(png.buffer)
+  png.set(signature)
+  let pos = signature.length
+  function chunk(name: string, body: Uint8Array) {
+    view.setUint32(pos, body.length)
+    for (let j = 0; j < 4; j++) png[pos + 4 + j] = name.charCodeAt(j)
+    png.set(body, pos + 8)
+    const end = pos + 8 + body.length
+    view.setUint32(end, crc32(png, pos + 4, end))
+    pos = end + 4
+  }
+  chunk("IHDR", header)
+  chunk("IDAT", compressed)
+  chunk("IEND", new Uint8Array())
+  return png
+}
+
 // Call after checking the signature and pixel limit. fast-png's Adam7
 // decoder uses whole bytes per sample, so handle packed passes here.
 export function decodeSamples(bytes: Uint8Array, view: DataView): DecodedPng {
@@ -94,9 +138,7 @@ export function decodeSamples(bytes: Uint8Array, view: DataView): DecodedPng {
     const length = view.getUint32(pos),
       end = pos + 8 + length
     check(end + 4 <= bytes.length, "chunk size")
-    let crc = -1
-    for (let i = pos + 4; i < end; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ bytes[i]) & 255]
-    check(~crc >>> 0 === view.getUint32(end), "CRC")
+    check(crc32(bytes, pos + 4, end) === view.getUint32(end), "CRC")
     const name = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8)),
       body = bytes.subarray(pos + 8, end)
     if (blocks.length && name !== "IDAT") dataEnded = true

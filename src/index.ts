@@ -29,6 +29,7 @@ export {
   type PaintOptions,
   type PaintStyle,
   type GradientOptions,
+  type LinearGradientInfo,
   type StrokeCap,
   type StrokeJoin,
   type TileMode,
@@ -37,8 +38,8 @@ export {
 export { Canvas, Canvas as SkCanvas, Surface, Surface as SkSurface, makeSurface } from "./canvas.js"
 export { Image, Image as SkImage, type Sampling, type Bytes, type ImageDataLike } from "./image.js"
 export { Typeface, Typeface as SkTypeface, Font, Font as SkFont } from "./font.js"
-export { renderSVG, type SVGOptions } from "./svg.js"
-export { DrawingContext, type ClipOp, type PaintInput } from "./drawing.js"
+export { compileSVG, renderSVG, type SVGOptions, type SVGScene } from "./svg.js"
+export { DrawingContext, type ClipOp, type PaintInput, type TextOutliner } from "./drawing.js"
 export {
   Picture,
   Picture as SkPicture,

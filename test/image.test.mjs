@@ -1,7 +1,7 @@
 import test from "node:test"
 import { deepEqual, equal, throws, ok } from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { encode } from "fast-png"
+import { decode, encode } from "fast-png"
 import { Canvas, Surface, Image, Font, Typeface, rect, unpack } from "skia-typescript"
 
 const rgba = Uint8ClampedArray.of(255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 128, 255, 255, 255, 255)
@@ -121,6 +121,25 @@ test("PNG RGBA round trip, subarray offsets, truncated data, CRC and dimensions"
   const huge = png.slice()
   huge[16] = 0x7f
   throws(() => Image.fromEncoded(huge), RangeError)
+})
+test("PNG scanlines reset the predictor and preserve RGBA bytes in an independent decoder", () => {
+  for (const [width, height] of [
+    [1, 97],
+    [333, 1],
+    [131, 95],
+  ]) {
+    const input = Uint8Array.from(
+      { length: 4 * width * height },
+      (_, i) => (i * 137 + Math.floor(i / (4 * width)) * 19) & 255,
+    )
+    const image = Image.fromRGBA(width, height, input)
+    const png = decode(image.encodeToBytes(), { checkCrc: true })
+    equal(png.width, width)
+    equal(png.height, height)
+    equal(png.depth, 8)
+    equal(png.channels, 4)
+    deepEqual(png.data, input)
+  }
 })
 test("PNG grayscale, grayscale alpha, indexed, RGB, interlaced and 16-bit", () => {
   const check = (channels, depth, data, expected, extra = {}) => {

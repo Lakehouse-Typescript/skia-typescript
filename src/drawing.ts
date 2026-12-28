@@ -9,6 +9,11 @@ import type { Picture } from "./picture.js"
 export type ClipOp = "intersect" | "difference"
 export type PaintInput = Paint | PaintOptions
 
+/** A shaping engine that can append its positioned glyph outlines to a path. */
+export interface TextOutliner<Run> {
+  tracePath(runs: readonly Run[], sink: Path, x: number, baseline: number): void
+}
+
 /** Shared drawing operations for pixel surfaces and vector recordings. */
 export abstract class DrawingContext {
   abstract save(): number
@@ -103,6 +108,17 @@ export abstract class DrawingContext {
   }
   drawText(text: string, x: number, y: number, font: Font, paint: PaintInput) {
     return this.drawPath(font.getPath(text, x, y), paint)
+  }
+  drawShapedText<Run>(
+    layout: TextOutliner<Run>,
+    runs: readonly Run[],
+    x: number,
+    baseline: number,
+    paint: PaintInput,
+  ) {
+    const path = new Path()
+    layout.tracePath(runs, path, x, baseline)
+    return this.drawPath(path, paint)
   }
   drawImage(image: Image, x: number, y: number, paint: PaintInput = {}, sampling: Sampling = "nearest") {
     return this.drawImageRect(
