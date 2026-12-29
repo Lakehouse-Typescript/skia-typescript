@@ -173,7 +173,18 @@ export function compileSVG(source: string): SVGScene {
     if (computed.color?.toLowerCase() === "currentcolor") computed.color = parent.color ?? "black"
     return computed
   }
-  const rootStyle = style(root, {})
+  // Gradients and clips inherit from their definition tree. Keep this cache
+  // separate from the style of each <use> instance.
+  const sourceStyles = new WeakMap<Element, Style>()
+  function sourceStyle(el: Element): Style {
+    const cached = sourceStyles.get(el)
+    if (cached) return cached
+    const parent = el.parentNode
+    const computed = style(el, parent?.nodeType === 1 ? sourceStyle(parent as Element) : {})
+    sourceStyles.set(el, computed)
+    return computed
+  }
+  const rootStyle = sourceStyle(root)
   const v = viewBox(root)
   const widthAttr = rootStyle.width === "auto" ? undefined : rootStyle.width
   const heightAttr = rootStyle.height === "auto" ? undefined : rootStyle.height
@@ -300,7 +311,7 @@ export function compileSVG(source: string): SVGScene {
         positions: number[] = []
       const owner = chain.find((item) => children(item).some((child) => child.localName === "stop"))
       if (!owner) return new Shader(() => 0)
-      const gradientStyle = style(owner, rootStyle)
+      const gradientStyle = sourceStyle(owner)
       for (const stop of children(owner)) {
         if (stop.localName !== "stop") continue
         visit(0)
@@ -385,9 +396,9 @@ export function compileSVG(source: string): SVGScene {
         matrix = new Matrix(b.right - b.left, 0, 0, b.bottom - b.top, b.left, b.top)
         vw = vh = diag = 1
       }
-      function append(child: Element, parent: Style, matrix: Matrix, depth: number) {
+      function append(child: Element, parent: Style | undefined, matrix: Matrix, depth: number) {
         visit(depth)
-        const s = style(child, parent)
+        const s = parent ? style(child, parent) : sourceStyle(child)
         if (s.display === "none") return
         let m = matrix.concat(transform(s.transform))
         if (child.localName === "use") {
@@ -400,7 +411,7 @@ export function compileSVG(source: string): SVGScene {
           path.addPath(account(shape(child, s)), m)
         }
       }
-      append(el, rootStyle, matrix, depth)
+      append(el, undefined, matrix, depth)
       ;[vw, vh, diag] = previous
       canvas.clipPath(path, "intersect", true)
     }

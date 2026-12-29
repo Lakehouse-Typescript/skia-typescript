@@ -1,6 +1,6 @@
-# Skia TypeScript — 2D graphics and PNG rendering
+# Skia TypeScript
 
-Draw paths, text and images on a CPU canvas in Node.js or a browser. This independent TypeScript renderer follows the [Skia drawing model](https://skia.org/docs/user/api/) and turns vector geometry into RGBA pixels or PNG files.
+Draw a poster in TypeScript and save it as a PNG, or read the RGBA pixels directly. This independent CPU renderer follows the [Skia drawing model](https://skia.org/docs/user/api/) in Node.js and browsers.
 
 Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/skia-typescript/blob/main/FEATURES.md) · [Canvas and browser guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
@@ -10,7 +10,7 @@ Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lake
 
 ## Quick start
 
-From the checkout, render the [poster](examples/poster.mjs) and a [sample SVG](examples/sunset.svg).
+From the repository root, render the [North Coast poster](examples/poster.mjs) with the drawing API and a [sunset SVG](examples/sunset.svg) with the CLI.
 
 ```sh
 npm ci
@@ -19,11 +19,14 @@ node dist/cli.js render examples/sunset.svg build/sunset.png --scale 2
 node dist/cli.js inspect build/sunset.png
 ```
 
-The demo writes `build/north-coast.png` using paths, a repeating grain texture and the bundled Space Grotesk font. The CLI renders a 960 × 640 PNG.
+You’ll find both images in `build/`.
+
+- `north-coast.png` is the poster above. The demo draws it with paths, a repeating grain texture and the bundled Space Grotesk font.
+- `sunset.png` is the SVG rendered at twice its original size. The inspection command reports 960 × 640 pixels.
 
 ## Draw a PNG
 
-Save this as `sunset.mjs` and run `node sunset.mjs` in the built checkout.
+Save this as `sunset.mjs` in the repository root and run `node sunset.mjs`. A circle filled with a gradient makes the sun. A single path draws the ridge in front of it.
 
 ```js
 import { writeFile } from "node:fs/promises"
@@ -41,6 +44,6 @@ canvas.drawPath(ridge, { color: "#187879", antiAlias: true })
 await writeFile("sunset.png", surface.encodeToBytes())
 ```
 
-Open `sunset.png` to see the gradient sun and mountain ridge. Use `npm pack` to build a local archive.
+Open `sunset.png` in the repository root to see the 480 × 320 image. To use the library in another project, create a local archive with `npm pack`.
 
 [Browser canvas](GUIDE.md#display-pixels-in-a-browser) · [Command line](GUIDE.md#render-from-the-command-line) · [Font license](examples/OFL.txt)

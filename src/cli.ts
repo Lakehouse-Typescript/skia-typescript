@@ -3,8 +3,9 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 import { Image, renderSVG, Typeface, type SVGOptions } from "./index.js"
 
-const help = `skia-ts render drawing.svg image.png [options]
-skia-ts inspect image.png
+const help = `Usage:
+  skia-ts render drawing.svg image.png [options]
+  skia-ts inspect image.png
 
 Use - for stdin or stdout.
   --width N         Set output width in pixels
@@ -12,9 +13,17 @@ Use - for stdin or stdout.
   --scale N         Multiply the output dimensions
   --background CSS  Fill the surface before drawing
   --font FILE       Read a TTF, OTF or WOFF typeface for text
-  --help            Show this guide`
+  -h, --help        Show this guide
+  --version         Print the installed version
+
+Example:
+  skia-ts render logo.svg logo.png --scale 2`
 
 function main() {
+  if (process.argv.length === 3 && process.argv[2] === "--version") {
+    console.log(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version)
+    return
+  }
   const { values, positionals: args } = parseArgs({
     allowPositionals: true,
     options: {
@@ -52,6 +61,10 @@ function main() {
 try {
   main()
 } catch (error) {
-  console.error("skia-ts:", error instanceof Error ? error.message : String(error))
+  let message = error instanceof Error ? error.message : String(error)
+  if (error instanceof TypeError && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_")) {
+    message = `${message.split(". To specify a positional argument")[0]}\nRun skia-ts --help for usage.`
+  }
+  console.error("skia-ts:", message)
   process.exitCode = 1
 }

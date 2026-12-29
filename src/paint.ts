@@ -50,8 +50,15 @@ function gradient(
   const shader = new Shader((x, y) => {
     const t = tile(offset(x, y), mode)
     if (!Number.isFinite(t)) return 0
-    let i = 0
-    while (i < pos.length - 1 && pos[i + 1] <= t) i++
+    // Narrow dense ramps first. At a hard edge the final coincident stop wins.
+    let i = 0,
+      end = pos.length
+    while (end - i > 8) {
+      const mid = Math.floor((i + end) / 2)
+      if (pos[mid] <= t) i = mid
+      else end = mid
+    }
+    while (i + 1 < end && pos[i + 1] <= t) i++
     const a = stops[i],
       b = stops[i + 1] ?? a
     const f = t <= pos[i] || i === pos.length - 1 ? 0 : (t - pos[i]) / (pos[i + 1] - pos[i])
