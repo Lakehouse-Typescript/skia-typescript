@@ -2,7 +2,7 @@
 
 Draw a poster in TypeScript and save it as a PNG, or read the RGBA pixels directly. This independent CPU renderer follows the [Skia drawing model](https://skia.org/docs/user/api/) in Node.js and browsers.
 
-Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/skia-typescript/blob/main/FEATURES.md) · [Canvas and browser guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/skia-typescript/blob/main/FEATURES.md) · [Canvas and browser guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ![North Coast, a lighthouse on a headland above a sailboat at sunset](examples/north-coast.png)
 
@@ -45,5 +45,11 @@ await writeFile("sunset.png", surface.encodeToBytes())
 ```
 
 Open `sunset.png` in the repository root to see the 480 × 320 image. To use the library in another project, create a local archive with `npm pack`.
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `skia-ts`.
+
+Use `--scale 2` for a double-resolution export, then compare its pixel dimensions with the original using `inspect`. The [pixel exchange example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/independent-packages.md#exchange-rgba-frames) checks colors across renderers.
 
 [Browser canvas](GUIDE.md#display-pixels-in-a-browser) · [Command line](GUIDE.md#render-from-the-command-line) · [Font license](examples/OFL.txt)

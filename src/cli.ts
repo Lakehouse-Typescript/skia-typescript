@@ -3,9 +3,12 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 import { Image, renderSVG, Typeface, type SVGOptions } from "./index.js"
 
+const invokedName = process.argv[1]?.split(/[\\/]/).pop()
+const cliName = invokedName === "skia-typescript" ? invokedName : "skia-ts"
+
 const help = `Usage:
-  skia-ts render drawing.svg image.png [options]
-  skia-ts inspect image.png
+  ${cliName} render drawing.svg image.png [options]
+  ${cliName} inspect image.png
 
 Use - for stdin or stdout.
   --width N         Set output width in pixels
@@ -17,7 +20,7 @@ Use - for stdin or stdout.
   --version         Print the installed version
 
 Example:
-  skia-ts render logo.svg logo.png --scale 2`
+  ${cliName} render logo.svg logo.png --scale 2`
 
 function main() {
   if (process.argv.length === 3 && process.argv[2] === "--version") {
@@ -63,8 +66,8 @@ try {
 } catch (error) {
   let message = error instanceof Error ? error.message : String(error)
   if (error instanceof TypeError && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_")) {
-    message = `${message.split(". To specify a positional argument")[0]}\nRun skia-ts --help for usage.`
+    message = `${message.split(". To specify a positional argument")[0]}\nRun ${cliName} --help for usage.`
   }
-  console.error("skia-ts:", message)
+  console.error(`${cliName}:`, message)
   process.exitCode = 1
 }
