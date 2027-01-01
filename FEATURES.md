@@ -1,5 +1,9 @@
 # Drawing guide
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Coordinates and paint](#coordinates-and-paint) · [Geometry and canvas state](#geometry-and-canvas-state) · [Record and replay](#record-and-replay) · [Shading and compositing](#shading-and-compositing) · [Pixels and images](#pixels-and-images) · [Type](#type) · [Static SVG](#static-svg) · [Reference checks](#reference-checks)
+
 The ESM entry point exports short names such as `Surface`, `Canvas`, `Path`, `Paint`, `Image`, `Matrix` and `Font`, plus corresponding names such as `SkSurface` and `SkPath`. Each pair refers to the same class. The API covers a CPU raster subset of [Skia](https://skia.org/docs/user/api/) with TypeScript options and ordinary garbage-collected objects.
 
 ## Coordinates and paint

@@ -16,7 +16,7 @@ Use - for stdin or stdout.
   --scale N         Multiply the output dimensions
   --background CSS  Fill the surface before drawing
   --font FILE       Read a TTF, OTF or WOFF typeface for text
-  -h, --help        Show this guide
+  -h, --help        Show this help
   --version         Print the installed version
 
 Example:

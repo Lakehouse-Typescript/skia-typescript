@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { Font, Image, Path, Shader, Surface, Typeface, rect } from "skia-typescript"
