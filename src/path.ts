@@ -15,6 +15,11 @@ import {
 
 export type FillType = "winding" | "evenOdd" | "inverseWinding" | "inverseEvenOdd"
 export type Direction = "cw" | "ccw"
+export interface PathSample {
+  position: Point
+  tangent: Point
+}
+
 export interface Contour {
   points: Point[]
   closed: boolean
@@ -423,7 +428,7 @@ export class PathMeasure {
     this.#index++
     return true
   }
-  getPosTan(distance: number): { position: Point; tangent: Point } | null {
+  getPosTan(distance: number): PathSample | null {
     finite(distance)
     const contour = this.#contours[this.#index]
     if (!contour) return null

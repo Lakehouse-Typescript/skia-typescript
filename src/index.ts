@@ -18,6 +18,7 @@ export {
   type FillType,
   type Direction,
   type Contour,
+  type PathSample,
 } from "./path.js"
 export {
   Paint,
