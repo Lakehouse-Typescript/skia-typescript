@@ -1,4 +1,4 @@
-# Skia TypeScript
+# Skia TypeScript - Render 2D graphics and text to PNG on the CPU
 
 Draw a poster in TypeScript and save it as a PNG, or read the RGBA pixels directly. This independent CPU renderer follows the [Skia drawing model](https://skia.org/docs/user/api/) in Node.js and browsers.
 
